@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login</title>
+  <style>
+    :root {
+      --fundo: #e9eef2;
+      --cartao: #ffffff;
+      --texto: #16222e;
+      --texto-suave: #52606d;
+      --borda: #b8c4ce;
+      --destaque: #1f6f8b;
+      --destaque-escuro: #175569;
+      --erro: #b3261e;
+      --sucesso: #2e7d4f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: 100%;
+      max-width: 400px;
+      background: var(--cartao);
+      border: 1px solid var(--borda);
+      border-radius: 10px;
+      padding: 2rem 1.75rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.6rem;
+      line-height: 1.2;
+    }
+
+    .subtitulo {
+      margin: 0 0 1.5rem;
+      color: var(--texto-suave);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      font: inherit;
+      color: var(--texto);
+      background: #fff;
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--destaque);
+      outline-offset: 2px;
+    }
+
+    .campo { margin-bottom: 1.1rem; }
+
+    .campo-senha { position: relative; }
+    .campo-senha input { padding-right: 5.5rem; }
+
+    .mostrar {
+      position: absolute;
+      top: 50%;
+      right: 0.4rem;
+      transform: translateY(-50%);
+      padding: 0.35rem 0.6rem;
+      font: inherit;
+      font-size: 0.9rem;
+      color: var(--destaque-escuro);
+      background: transparent;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .botao {
+      width: 100%;
+      padding: 0.8rem;
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: var(--destaque);
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .botao:hover { background: var(--destaque-escuro); }
+
+    .botao-secundario {
+      color: var(--destaque-escuro);
+      background: transparent;
+      border: 1px solid var(--destaque);
+    }
+
+    .botao-secundario:hover {
+      color: #fff;
+    }
+
+    .mensagem {
+      min-height: 1.5rem;
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+      color: var(--erro);
+    }
+
+    .dica {
+      margin: 1.5rem 0 0;
+      padding-top: 1rem;
+      border-top: 1px solid var(--borda);
+      font-size: 0.9rem;
+      color: var(--texto-suave);
+    }
+
+    .bem-vindo p { margin: 0 0 1.5rem; color: var(--sucesso); font-weight: 600; }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="tela-login">
+      <h1>Entrar na sua conta</h1>
+      <p class="subtitulo">Digite seu usuário e sua senha.</p>
+
+      <form id="formulario" novalidate>
+        <div class="campo">
+          <label for="usuario">Usuário</label>
+          <input id="usuario" name="usuario" type="text" autocomplete="username" required>
+        </div>
+
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <div class="campo-senha">
+            <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+            <button type="button" id="mostrar" class="mostrar" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+
+        <p id="mensagem" class="mensagem" role="alert" aria-live="polite"></p>
+
+        <button type="submit" class="botao">Entrar</button>
+      </form>
+
+      <p class="dica">
+        Projeto de estudo. Para testar, use o usuário <strong>teste</strong> e a senha <strong>123456</strong>.
+      </p>
+    </section>
+
+    <section id="tela-bem-vindo" class="bem-vindo" hidden>
+      <h1>Olá, <span id="nome-usuario"></span></h1>
+      <p>Login feito com sucesso.</p>
+      <button type="button" id="sair" class="botao botao-secundario">Sair</button>
+    </section>
+  </main>
+
+  <script>
+    // Dados de teste. Em um sistema real, a conferência da senha é feita no servidor.
+    const USUARIO_CORRETO = "teste";
+    const SENHA_CORRETA = "123456";
+
+    const telaLogin = document.getElementById("tela-login");
+    const telaBemVindo = document.getElementById("tela-bem-vindo");
+    const formulario = document.getElementById("formulario");
+    const campoUsuario = document.getElementById("usuario");
+    const campoSenha = document.getElementById("senha");
+    const botaoMostrar = document.getElementById("mostrar");
+    const mensagem = document.getElementById("mensagem");
+    const nomeUsuario = document.getElementById("nome-usuario");
+    const botaoSair = document.getElementById("sair");
+
+    botaoMostrar.addEventListener("click", function () {
+      const estaOculta = campoSenha.type === "password";
+      campoSenha.type = estaOculta ? "text" : "password";
+      botaoMostrar.textContent = estaOculta ? "Ocultar" : "Mostrar";
+      botaoMostrar.setAttribute("aria-pressed", String(estaOculta));
+    });
+
+    formulario.addEventListener("submit", function (evento) {
+      evento.preventDefault();
+
+      const usuario = campoUsuario.value.trim();
+      const senha = campoSenha.value;
+
+      if (usuario === "" || senha === "") {
+        mensagem.textContent = "Preencha o usuário e a senha.";
+        return;
+      }
+
+      if (usuario === USUARIO_CORRETO && senha === SENHA_CORRETA) {
+        mensagem.textContent = "";
+        nomeUsuario.textContent = usuario;
+        telaLogin.hidden = true;
+        telaBemVindo.hidden = false;
+      } else {
+        mensagem.textContent = "Usuário ou senha incorretos. Confira os dados e tente de novo.";
+        campoSenha.value = "";
+        campoSenha.focus();
+      }
+    });
+
+    botaoSair.addEventListener("click", function () {
+      formulario.reset();
+      campoSenha.type = "password";
+      botaoMostrar.textContent = "Mostrar";
+      botaoMostrar.setAttribute("aria-pressed", "false");
+      telaBemVindo.hidden = true;
+      telaLogin.hidden = false;
+      campoUsuario.focus();
+    });
+  </script>
+</body>
+</html>
